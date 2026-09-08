@@ -195,6 +195,10 @@ class Player {
 			return chipBalance;
 		}
 
+		int getHandValue() const {
+			return hand.getValue();
+		}
+
 		void dealInitialHand(Deck& deck) {
 			hand.addCard(deck);
 			hand.addCard(deck);
@@ -204,6 +208,8 @@ class Player {
 			
 			cout << "\nPlayer " << id << " hand: \n";
 			hand.checkHand();
+			cout << "Current Hand Value: " << getHandValue() << "\n";
+			
 			cout << "\n";
 		}
 
@@ -261,7 +267,64 @@ class Player {
 
 // Dealer
   // hold a Hand, plus one behavior -- a fixed rule for hit-vs-stand (standard rule: hit while (getValue() < 17, stand otherwise)
+class Dealer {
+	
+	Hand hand;
 
+public:
+
+
+	void dealInitialHand(Deck& deck) {
+		hand.addCard(deck);
+		hand.addCard(deck);
+	}
+
+	void checkHand() const {
+
+		cout << "\nDealer hand: \n";
+		hand.checkHand();
+		cout << "Current Hand Value: " << getHandValue() << "\n";
+		cout << "\n";
+	}
+
+	bool shouldHit() const {
+		return hand.getValue() < 17;
+	}
+
+	int getHandValue() const {
+		return hand.getValue();
+	}
+
+
+	void takeTurn(Deck & deck) {
+		cout << "\nDealer's turn\n";
+
+		bool dealersTurn{ true };
+
+		while (dealersTurn) {
+			checkHand();
+
+			// check for bust
+			if (hand.getValue() > 21) {
+				cout << "\nover 21! Bust! Dealer loses round! Player Wins!\n";
+				dealersTurn = false;
+				break;
+			}
+						
+			if (shouldHit()) {
+				hand.addCard(deck);
+			}
+			else {
+				cout << "Dealer Stands\n";
+				
+				dealersTurn = false;
+				break;
+			}
+		}
+		
+	}
+
+};
 
 
 
@@ -284,12 +347,35 @@ int main() {
 	//deck.showDeck();
 
 	Player player1(1);
-	
+	Dealer dealer;
+
+
 	player1.checkHand();
+	
+	
 	player1.dealInitialHand(deck);
 	player1.checkHand();
 
+	dealer.dealInitialHand(deck);
+	dealer.checkHand();
+
 	player1.takeTurn(deck);
+
+	if (player1.getHandValue() > 21) {
+		cout << "Dealer Wins!\n";
+	}
+	else {
+		dealer.takeTurn(deck);
+	}
+	
+	
+	
+
+	
+
+	
+
+
 
 
 
