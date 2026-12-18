@@ -135,10 +135,8 @@ class Hand {
 			cards.reserve(12);	// max amount of cards before bust: 1+1+1+1+2+2+2+2+3+3+3+3
 		}
 
-		void addCard(Deck &deck) {
-			if (!deck.isEmpty()) {
-				cards.push_back(deck.dealCard());
-			}			
+		void addCard(const Card& c) {
+				cards.push_back(c);
 		}
 
 		
@@ -200,8 +198,8 @@ class Player {
 		}
 
 		void dealInitialHand(Deck& deck) {
-			hand.addCard(deck);
-			hand.addCard(deck);
+			hand.addCard(deck.dealCard());
+			hand.addCard(deck.dealCard());
 		}
 
 		void checkHand() const {
@@ -252,7 +250,7 @@ class Player {
 
 				// if hit
 				if (choice == 0) {
-					hand.addCard(deck);
+					hand.addCard(deck.dealCard());
 				}
 				// if stand
 				else {
@@ -275,8 +273,8 @@ public:
 
 
 	void dealInitialHand(Deck& deck) {
-		hand.addCard(deck);
-		hand.addCard(deck);
+		hand.addCard(deck.dealCard());
+		hand.addCard(deck.dealCard());
 	}
 
 	void checkHand() const {
@@ -312,7 +310,7 @@ public:
 			}
 						
 			if (shouldHit()) {
-				hand.addCard(deck);
+				hand.addCard(deck.dealCard());
 			}
 			else {
 				cout << "Dealer Stands\n";
@@ -326,6 +324,13 @@ public:
 
 };
 
+class Game {
+
+
+
+
+
+};
 
 
 
