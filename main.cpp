@@ -110,6 +110,9 @@ class Deck {
 		}
 
 		Card dealCard() {
+			if (cards.empty())
+				throw std::runtime_error("Deck is empty\n");
+
 			Card cardDealt = cards.back();
 			cards.pop_back();
 			return cardDealt;
@@ -325,32 +328,91 @@ public:
 };
 
 class Game {
+	// Own the deck, player, and dealer, so that main() does not hold them
+	// Set things up in its constructor so a round is ready to play
+	// Run one fullround from a signel method: deal, show hands, player's turn, dealers turn if needed, then announce the result
+	
+	Player player;
+	Dealer dealer;
+	Deck deck;
+	
+
+public:
+	Game() : player(1) { deck.shuffle(); };
+
+	void playRound() {
+		player.dealInitialHand(deck);
+		player.checkHand();
+
+		dealer.dealInitialHand(deck);
+		dealer.checkHand();
+
+		player.takeTurn(deck);
+
+		if (player.getHandValue() > 21)
+			cout << "Dealer Wins!\n";
+		else
+		{
+			dealer.takeTurn(deck);
+
+			if (dealer.getHandValue() > 21)
+			{
+				cout << "Player Wins!\n";
+			}
+			else
+			{
+				player.checkHand();
+				dealer.checkHand();
+
+				if (player.getHandValue() > dealer.getHandValue())
+					cout << "Player Wins!\n";
+				else if (player.getHandValue() < dealer.getHandValue())
+					cout << "Dealer Wins!\n";
+				else
+					cout << "Push!\n";
+
+			}
+
+		}
+			
 
 
 
 
+
+	}
 
 };
 
 
 
 int main() {
-
-	cout << "Blackjack...\n";
+	
 	cout << "\ncreating cards\n\n";
 
 	// Test Cards
+	/*
 	Card aceOfHearts{ Rank::Ace,Suit::Hearts };
 	Card twoOfDiamonds{ Rank::Two, Suit::Diamonds };
 	Card jackOfClubs{ Rank::Jack, Suit::Clubs };
 	Card queenOfSpades{ Rank::Queen, Suit::Spades };
 	Card kingOfHearts{ Rank::King, Suit::Hearts };
+	*/
 
-	Deck deck;
+
+	Game game;
+	game.playRound();
+
+
+
+
+	//Deck deck;
 	//deck.showDeck();
-	deck.shuffle();
+	//deck.shuffle();
 	//deck.showDeck();
 
+
+	/*
 	Player player1(1);
 	Dealer dealer;
 
@@ -375,7 +437,7 @@ int main() {
 	
 	
 	
-
+	*/
 	
 
 	
