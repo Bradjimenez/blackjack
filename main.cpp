@@ -4,6 +4,9 @@
 #include <vector>
 #include <random>
 #include <algorithm>
+#include <chrono>
+#include <thread>
+
 
 using namespace std;
 
@@ -16,6 +19,8 @@ using namespace std;
 enum class Rank { Two, Three, Four, Five, Six, Seven, Eight, Nine, Ten, Jack, Queen, King, Ace };
 enum class Suit { Hearts, Diamonds, Clubs, Spades };
 enum class Choice {Hit, Stand};
+enum class GameResult {PlayerWin, DealerWin, Push};
+
 
 ostream& operator<<(ostream &os, const Suit &s) {
 	switch (s) {
@@ -52,6 +57,17 @@ ostream& operator<<(ostream& os, const Rank &r) {
 		case Rank::Ace:		os << "Ace";	break;
 		default:			os << RankValue(r); break;
 	}
+	return os;
+}
+
+
+ostream& operator<<(ostream& os, const GameResult& result) {
+	switch (result) {
+		case GameResult::PlayerWin:		os << "Player Wins!!";	break;
+		case GameResult::DealerWin:		os << "Dealer Wins!!";	break;
+		case GameResult::Push:			os << "Tie/Push!!";		break;
+	}
+
 	return os;
 }
 
@@ -206,16 +222,19 @@ class Player {
 		}
 
 		void checkHand() const {
-			
+			cout << "-------------------------";
 			cout << "\nPlayer " << id << " hand: \n";
 			hand.checkHand();
 			cout << "Current Hand Value: " << getHandValue() << "\n";
-			
+			cout << "-------------------------\n";
 			cout << "\n";
 		}
 
 		void takeTurn(Deck &deck) {
+
+			cout << "=========================";
 			cout << "\nPlayer " << id << "'s turn\n";
+			cout << "=========================\n";
 			
 			bool playersTurn{ true };
 			int choice{ -1 };
@@ -225,16 +244,18 @@ class Player {
 
 				// check for bust
 				if (hand.getValue() > 21) {
-					cout << "\nover 21! Bust! Player loses round!\n";
+					cout << "\nover 21! Player busts!\n";
 					playersTurn = false;
 					break;
 				}
 
 				// ask player to Hit or Stand
-				while (true) {
+				while (true) {					
+					cout << "-------------------------";
 					cout << "\nChoose the following then press ENTER\n";
 					cout << "0: Hit\n";
 					cout << "1: Stand\n";
+					cout << "-------------------------\n";
 
 					if (cin >> choice && (choice == 0 || choice == 1)) {
 						cin.clear();
@@ -281,10 +302,11 @@ public:
 	}
 
 	void checkHand() const {
-
+		cout << "-------------------------";
 		cout << "\nDealer hand: \n";
 		hand.checkHand();
 		cout << "Current Hand Value: " << getHandValue() << "\n";
+		cout << "-------------------------\n";
 		cout << "\n";
 	}
 
@@ -298,7 +320,9 @@ public:
 
 
 	void takeTurn(Deck & deck) {
+		cout << "=========================";
 		cout << "\nDealer's turn\n";
+		cout << "=========================\n";
 
 		bool dealersTurn{ true };
 
@@ -307,11 +331,13 @@ public:
 
 			// check for bust
 			if (hand.getValue() > 21) {
-				cout << "\nover 21! Bust! Dealer loses round! Player Wins!\n";
+				cout << "\nover 21! Dealer Busts!\n";
 				dealersTurn = false;
 				break;
 			}
-						
+				
+			std::this_thread::sleep_for(std::chrono::seconds(2));
+
 			if (shouldHit()) {
 				hand.addCard(deck.dealCard());
 			}
@@ -340,45 +366,51 @@ class Game {
 public:
 	Game() : player(1) { deck.shuffle(); };
 
-	void playRound() {
+	GameResult playRound() {
 		player.dealInitialHand(deck);
+		
+		cout << "=========================\n";
+		cout << "Player's Initial Hand\n";
+		cout << "=========================\n";
+
 		player.checkHand();
 
 		dealer.dealInitialHand(deck);
+
+		cout << "=========================\n";
+		cout << "Dealer's Initial Hand\n";
+		cout << "=========================\n";
+
 		dealer.checkHand();
 
 		player.takeTurn(deck);
 
 		if (player.getHandValue() > 21)
+		{
 			cout << "Dealer Wins!\n";
+			return GameResult::DealerWin;
+		}
+			
 		else
 		{
 			dealer.takeTurn(deck);
 
 			if (dealer.getHandValue() > 21)
-			{
-				cout << "Player Wins!\n";
-			}
+				return GameResult::PlayerWin;
 			else
 			{
 				player.checkHand();
 				dealer.checkHand();
 
 				if (player.getHandValue() > dealer.getHandValue())
-					cout << "Player Wins!\n";
+					return GameResult::PlayerWin;
 				else if (player.getHandValue() < dealer.getHandValue())
-					cout << "Dealer Wins!\n";
+					return GameResult::DealerWin;
 				else
-					cout << "Push!\n";
+					return GameResult::Push;
 
 			}
-
 		}
-			
-
-
-
-
 
 	}
 
@@ -388,6 +420,7 @@ public:
 
 int main() {
 	
+	cout << "BLACKJACK";
 	cout << "\ncreating cards\n\n";
 
 	// Test Cards
@@ -401,7 +434,8 @@ int main() {
 
 
 	Game game;
-	game.playRound();
+	GameResult result = game.playRound();
+	cout << result;
 
 
 
